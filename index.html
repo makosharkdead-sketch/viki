@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наша история</title>
+<style>
+  :root{--bg1:#1b1035;--bg2:#3b1d5e;--card:#fff;--text:#231b33;--accent:#ff6b9d;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+       background:linear-gradient(135deg,var(--bg1),var(--bg2));color:#fff;min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+  header{text-align:center;padding:40px 0}
+  h1{font-size:2rem;margin:0 0 8px}
+  button{border:0;border-radius:14px;padding:12px 18px;font-size:1rem;
+         background:var(--accent);color:#fff;cursor:pointer}
+  button:disabled{opacity:.4;cursor:default}
+  .hidden{display:none}
+  .card{background:var(--card);color:var(--text);border-radius:22px;padding:18px;
+        margin:16px 0;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .card img{width:100%;max-height:360px;object-fit:cover;border-radius:16px;margin:10px 0}
+  .date{font-size:.9rem;color:#7a6b91;font-weight:600}
+  .nav{display:flex;gap:10px;justify-content:space-between}
+  .quiz-option{display:block;width:100%;margin:8px 0;background:#f1e9ff;
+               color:#231b33;text-align:left}
+  .quiz-option.correct{background:#c8f7d0}
+  .quiz-option.wrong{background:#ffd6d6}
+  .progress{text-align:center;opacity:.8;margin:10px 0}
+  .final{text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header id="intro">
+    <h1>Наша история</h1>
+    <p>Маленькая игра про нас. Нажми, чтобы начать.</p>
+    <button id="start">Открыть</button>
+  </header>
+
+  <main id="game" class="hidden">
+    <div id="progress" class="progress"></div>
+    <section id="card" class="card"></section>
+
+    <div id="nav" class="nav">
+      <button id="prev">Назад</button>
+      <button id="next">Далее</button>
+    </div>
+
+    <section id="quiz" class="card hidden">
+      <h2 id="quizQ"></h2>
+      <div id="quizOptions"></div>
+      <p id="quizResult"></p>
+    </section>
+
+    <section id="final" class="card final hidden">
+      <h2>С Новым годом ❤️</h2>
+      <p>Спасибо, что ты есть. Пусть наш следующий год будет ещё теплее.</p>
+      <p>🎁 Бонус: массаж, фильм на твой выбор и завтрак в постель.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+const memories = [
+  {
+    date: "20.07.2026",
+    title: "Наш первый совместный завтрак (бомжика приютил)))",
+    text: "Именно в этот день я впервые почувствовал к тебе материнский инстинкт, ну и в этот день впервые узнали что-то друг о друге",
+    img: "images/1.jpg",
+    emoji: "😍"
+  },
+  {
+    date: "В этот день я окончательно доверился тебе",
+    title: "ну а фотка вышла миленькой",
+    text: "ну и пару раз чуть в аварию не попали, пиздец а не водила",
+    img: "images/2.jpg",
+    emoji: "✨"
+  },
+  {
+    date: "Ахуенный скин в доте",
+    title: "Мы часто сливали деньги на всякую хрень)",
+    text: "ну и оба ахуели с цены меча который выпал",
+    img: "images/3.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "Рядом с тобой я чувствую себя комфортно",
+    title: "Мне тяжело засыпать с кем то в обнимку, но ты стала именно тем самым человечком",
+    text: "Ну или просто настолько доводила, что уже сил не было не спать)",
+    img: "images/4.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "Немного вместе посадили печень",
+    title: "Это самые первые совместные дни, когда еще не знали как далеко всё зайдет",
+    text: "Ну и я уже желтеть начинаю, ебен бобен",
+    img: "images/5.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "Курьезные моменты",
+    title: "Иногда то что было между нами - выходило чуть дальше чем планировали)",
+    text: "ну а кто ж знал, что моя мама на мой тгк подписана",
+    img: "images/6.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "РОБЛАКС",
+    title: "блин, ну детей было ахуенно вместе унижать",
+    text: "ну и что, что мне чуть больше везет? просто рожден ради бросков в роблаксе",
+    img: "images/7.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "Водярик",
+    title: "Были моменты, когда ты учила меня чему то новому",
+    text: "я кстати так и не вспомнил, зачем мы в тот день кроме жижи ехали на другую станцию.. ну бля, а что щас на Украине творится собственно говоря?",
+    img: "images/8.jpg",
+    emoji: "🚗"
+  },
+  {
+    date: "Пошласти ~~~~",
+    title: "Ну а что, можем себе позволить",
+    text: "Какого бы мнения ты о себе не была бы, для меня ты самая чудесная девочка с ахуенной попай",
+    img: "images/9.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "Романтический ужин",
+    title: "Ну таких свиданий как у нас - никто себе позволить не может",
+    text: "Только не понятно, нахуя сковородку с собой брали, могли огурцы те положить лучше",
+    img: "images/10.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "Твои друзья",
+    title: "Забавно знакомиться с твоим окружением",
+    text: "Ну и что, что я всем твоим друзьям ебало набить готов, потому что ты только моя? главное чтобы ты сама счастлива была, а я тебе поддержу в этом",
+    img: "images/11.jpg",
+    emoji: "💕"
+  },
+  {
+    date: "ну и были моментики когда ругались, как без этого?",
+    title: "День, который запомнился",
+    text: "ну хотя бы МЧС сразу открыла дурында",
+    img: "images/12.jpg",
+    emoji: ""
+  }
+];
+
+const quiz = {
+  q: "с кем бы ты хотела провести Новый год?",
+  options: ["какие то друзья..", "Я!!!!!!!", "какая то мама.."],
+  correct: 1
+};
+
+let i = 0;
+const intro = document.getElementById("intro");
+const game = document.getElementById("game");
+const card = document.getElementById("card");
+const prev = document.getElementById("prev");
+const next = document.getElementById("next");
+const progress = document.getElementById("progress");
+const nav = document.getElementById("nav");
+const quizEl = document.getElementById("quiz");
+const quizQ = document.getElementById("quizQ");
+const quizOptions = document.getElementById("quizOptions");
+const quizResult = document.getElementById("quizResult");
+const finalEl = document.getElementById("final");
+
+function render() {
+  const m = memories[i];
+  card.innerHTML = `
+    <div class="date">${m.date}</div>
+    <h2>${m.emoji} ${m.title}</h2>
+    ${m.img ? `<img src="${m.img}" alt="">` : ""}
+    <p>${m.text}</p>
+  `;
+  progress.textContent = `${i + 1} / ${memories.length}`;
+  prev.disabled = i === 0;
+  next.textContent = i === memories.length - 1 ? "К вопросу" : "Далее";
+}
+
+function showQuiz() {
+  card.classList.add("hidden");
+  nav.classList.add("hidden");
+  progress.classList.add("hidden");
+  quizEl.classList.remove("hidden");
+  quizQ.textContent = quiz.q;
+  quizOptions.innerHTML = "";
+  quizResult.textContent = "";
+
+  quiz.options.forEach((opt, idx) => {
+    const b = document.createElement("button");
+    b.className = "quiz-option";
+    b.textContent = opt;
+    b.onclick = () => {
+      if (idx === quiz.correct) {
+        b.classList.add("correct");
+        quizResult.textContent = "Да! ❤️";
+        setTimeout(() => {
+          quizEl.classList.add("hidden");
+          finalEl.classList.remove("hidden");
+        }, 700);
+      } else {
+        b.classList.add("wrong");
+        quizResult.textContent = "Почти, попробуй ещё 🙂";
+      }
+    };
+    quizOptions.appendChild(b);
+  });
+}
+
+document.getElementById("start").onclick = () => {
+  intro.classList.add("hidden");
+  game.classList.remove("hidden");
+  render();
+};
+
+prev.onclick = () => {
+  if (i > 0) {
+    i--;
+    render();
+  }
+};
+
+next.onclick = () => {
+  if (i < memories.length - 1) {
+    i++;
+    render();
+  } else {
+    showQuiz();
+  }
+};
+</script>
+</body>
+</html>
